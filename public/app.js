@@ -436,13 +436,26 @@ function renderKelolaLokasiRows() {
       btn.addEventListener('click', () => {
         const entry = lokasiMarkersMap.get(Number(btn.dataset.id));
         if (!entry) return;
-        if (entry.focusLayer && entry.focusLayer.getBounds) {
-          mapKelola.fitBounds(entry.focusLayer.getBounds(), { padding: [50, 50], maxZoom: 17 });
-        } else {
-          mapKelola.setView([entry.lat, entry.lng], 17, { animate: true });
+
+        kelolaLayerGroup.eachLayer((layer) => {
+          if (layer instanceof L.Polygon) {
+            layer.setStyle({ color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.25, weight: 2 });
+          }
+        });
+        if (entry.focusLayer && entry.focusLayer.setStyle) {
+          entry.focusLayer.setStyle({ color: '#1d4ed8', fillColor: '#2563eb', fillOpacity: 0.42, weight: 3 });
         }
-        entry.marker.openPopup();
+
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        mapKelola.once('moveend', () => {
+          entry.marker.openPopup();
+        });
+
+        if (entry.focusLayer && entry.focusLayer.getBounds) {
+          mapKelola.fitBounds(entry.focusLayer.getBounds(), { padding: [50, 50], maxZoom: 18, animate: true });
+        } else {
+          mapKelola.setView([entry.lat, entry.lng], 18, { animate: true });
+        }
       });
     });
 
