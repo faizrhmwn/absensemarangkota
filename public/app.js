@@ -1,6 +1,11 @@
 const AUTH_TOKEN_KEY = 'absen_semarang_token';
 let currentUser = null;
 
+const HOME_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>';
+const PIN_ICON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+const COORD_ICON_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>';
+const POLY_ICON_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 18 21 6 21 2 8.5 12 2"/></svg>';
+
 let opdCache = [];
 let lokasiCache = [];
 let kelolaLokasiList = [];
@@ -98,18 +103,18 @@ function switchView(viewName) {
 
   if (viewName === 'lokasi-opd') {
     pageTitle.textContent = 'Lokasi Kerja';
-    pageBreadcrumb.textContent = '🏠 / Lokasi Kerja';
+    pageBreadcrumb.innerHTML = `${HOME_ICON_SVG}<span>/ Lokasi Kerja</span>`;
   } else if (viewName === 'kelola-opd' && selectedOpd) {
     pageTitle.textContent = 'Lokasi Kerja';
-    pageBreadcrumb.textContent = `🏠 / Lokasi Kerja / ${selectedOpd.nama}`;
+    pageBreadcrumb.innerHTML = `${HOME_ICON_SVG}<span>/ Lokasi Kerja / ${escapeHtml(selectedOpd.nama)}</span>`;
     initKelolaMap();
     setTimeout(() => mapKelola.invalidateSize(), 100);
   } else if (viewName === 'lokasi-pegawai') {
     pageTitle.textContent = 'Lokasi Per Pegawai';
-    pageBreadcrumb.textContent = '🏠 / Lokasi Per Pegawai';
+    pageBreadcrumb.innerHTML = `${HOME_ICON_SVG}<span>/ Lokasi Per Pegawai</span>`;
   } else if (viewName === 'data-opd') {
     pageTitle.textContent = 'Data Master OPD';
-    pageBreadcrumb.textContent = '🏠 / Data OPD';
+    pageBreadcrumb.innerHTML = `${HOME_ICON_SVG}<span>/ Data OPD</span>`;
     renderMasterOpdTable();
   }
 }
@@ -386,12 +391,12 @@ function renderKelolaLokasiRows() {
         return `
           <div class="opd-row">
             <div class="opd-left">
-              <div class="opd-initial">📍</div>
+              <div class="opd-initial">${PIN_ICON_SVG}</div>
               <div>
                 <div class="opd-name">${escapeHtml(lok.keterangan)}</div>
                 <div class="lokasi-pills">
-                  <span class="pill-coord">◎ ${escapeHtml(coordText)}</span>
-                  <span class="pill-radius">⬠ ${escapeHtml(areaBadge)}</span>
+                  <span class="pill-coord">${COORD_ICON_SVG} ${escapeHtml(coordText)}</span>
+                  <span class="pill-radius">${POLY_ICON_SVG} ${escapeHtml(areaBadge)}</span>
                 </div>
               </div>
             </div>

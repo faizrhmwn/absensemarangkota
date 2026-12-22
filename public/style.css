@@ -216,8 +216,10 @@ body {
 
 .nav-icon {
   width: 20px;
-  text-align: center;
-  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 /* Main Content */
@@ -242,6 +244,9 @@ body {
   margin-top: 4px;
   font-size: 0.82rem;
   opacity: 0.92;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .panel-card {
@@ -297,7 +302,8 @@ body {
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
   color: var(--muted);
 }
 
