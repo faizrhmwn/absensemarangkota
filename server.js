@@ -113,6 +113,16 @@ function sendJson(res, statusCode, payload) {
 }
 
 function parseBody(req) {
+  if (req.body !== undefined && req.body !== null) {
+    if (typeof req.body === 'object') return Promise.resolve(req.body);
+    if (typeof req.body === 'string') {
+      try {
+        return Promise.resolve(req.body ? JSON.parse(req.body) : {});
+      } catch {
+        return Promise.reject(new Error('Format JSON tidak valid.'));
+      }
+    }
+  }
   return new Promise((resolve, reject) => {
     let body = '';
     req.on('data', (chunk) => {
@@ -336,12 +346,11 @@ async function handleRequest(req, res) {
   }
 }
 
-const server = http.createServer(handleRequest);
-
 if (require.main === module) {
+  const server = http.createServer(handleRequest);
   server.listen(PORT, () => {
     console.log(`Server Lokal terhubung ke Supabase berjalan di http://localhost:${PORT}`);
   });
 }
 
-module.exports = { server, handleRequest, isPointInPolygon, parsePolygon, isInsideLokasi };
+module.exports = handleRequest;

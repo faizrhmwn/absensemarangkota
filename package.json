@@ -2,7 +2,11 @@
   "name": "absen-semarang-lokal",
   "version": "1.0.0",
   "private": true,
+  "main": "server.js",
   "description": "Manajemen Lokasi Kerja OPD Berbasis Polygon (Supabase + Leaflet)",
+  "scripts": {
+    "start": "node server.js"
+  },
   "engines": {
     "node": "26.x"
   }
