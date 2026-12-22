@@ -12,14 +12,62 @@
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <div class="blue-banner"></div>
+  <!-- AUTH SCREEN (Login & Sign Up) -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">📍</div>
+        <h1>Lokasi Kerja OPD</h1>
+        <p>Silakan masuk atau daftar akun terlebih dahulu</p>
+      </div>
 
-  <div class="app-shell">
+      <div class="auth-tabs">
+        <button type="button" id="tabLogin" class="auth-tab active">Masuk</button>
+        <button type="button" id="tabSignup" class="auth-tab">Daftar Akun</button>
+      </div>
+
+      <!-- Form Login -->
+      <form id="formLogin" class="form-stack">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Contoh: faiz" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Masukkan password" required autocomplete="current-password" />
+        </div>
+        <div id="loginFeedback" class="feedback" hidden></div>
+        <button type="submit" class="btn-blue btn-full">Masuk</button>
+      </form>
+
+      <!-- Form Sign Up -->
+      <form id="formSignup" class="form-stack" hidden>
+        <div class="form-group">
+          <label for="signupNama">Nama Lengkap</label>
+          <input type="text" id="signupNama" placeholder="Contoh: Faiz Rahmawan" required />
+        </div>
+        <div class="form-group">
+          <label for="signupUsername">Username</label>
+          <input type="text" id="signupUsername" placeholder="Minimal 3 karakter (huruf kecil/angka)" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" placeholder="Minimal 4 karakter" minlength="4" required autocomplete="new-password" />
+        </div>
+        <div id="signupFeedback" class="feedback" hidden></div>
+        <button type="submit" class="btn-blue btn-full">Daftar &amp; Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="blue-banner" id="blueBanner" hidden></div>
+
+  <div class="app-shell" id="appShell" hidden>
     <!-- Sidebar Kiri -->
     <aside class="sidebar">
       <div class="profile-card">
-        <div class="avatar-circle">F</div>
-        <div class="profile-name">Faiz</div>
+        <div class="avatar-circle" id="profileAvatar">F</div>
+        <div class="profile-name" id="profileName">Faiz</div>
       </div>
 
       <nav class="sidebar-nav">
@@ -37,6 +85,12 @@
         <button type="button" class="nav-item" data-view="data-opd">
           <span class="nav-icon">#</span>
           <span>Data OPD</span>
+        </button>
+
+        <div class="nav-group-label">Akun</div>
+        <button type="button" id="btnLogout" class="nav-item nav-logout">
+          <span class="nav-icon">🚪</span>
+          <span>Keluar</span>
         </button>
       </nav>
     </aside>

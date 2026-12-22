@@ -1,3 +1,6 @@
+const AUTH_TOKEN_KEY = 'absen_semarang_token';
+let currentUser = null;
+
 let opdCache = [];
 let lokasiCache = [];
 let kelolaLokasiList = [];
@@ -690,8 +693,121 @@ document.getElementById('formAddOpdInline').addEventListener('submit', async (e)
   }
 });
 
+// --- Auth Logic ---
+function showAuthScreen() {
+  document.getElementById('authScreen').hidden = false;
+  document.getElementById('blueBanner').hidden = true;
+  document.getElementById('appShell').hidden = true;
+}
+
+function showMainApp(user) {
+  currentUser = user;
+  document.getElementById('authScreen').hidden = true;
+  document.getElementById('blueBanner').hidden = false;
+  document.getElementById('appShell').hidden = false;
+  const displayName = user.nama || user.username || 'User';
+  document.getElementById('profileName').textContent = displayName;
+  document.getElementById('profileAvatar').textContent = displayName.charAt(0).toUpperCase();
+}
+
+document.getElementById('tabLogin').addEventListener('click', () => {
+  document.getElementById('tabLogin').classList.add('active');
+  document.getElementById('tabSignup').classList.remove('active');
+  document.getElementById('formLogin').hidden = false;
+  document.getElementById('formSignup').hidden = true;
+  document.getElementById('loginFeedback').hidden = true;
+});
+
+document.getElementById('tabSignup').addEventListener('click', () => {
+  document.getElementById('tabSignup').classList.add('active');
+  document.getElementById('tabLogin').classList.remove('active');
+  document.getElementById('formSignup').hidden = false;
+  document.getElementById('formLogin').hidden = true;
+  document.getElementById('signupFeedback').hidden = true;
+});
+
+document.getElementById('formLogin').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fb = document.getElementById('loginFeedback');
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('loginUsername').value.trim(),
+        password: document.getElementById('loginPassword').value
+      })
+    });
+    const json = await res.json();
+    if (!json.ok) {
+      showFeedback(fb, json.message || 'Login gagal.', false);
+      return;
+    }
+    localStorage.setItem(AUTH_TOKEN_KEY, json.token);
+    e.target.reset();
+    showMainApp(json.user);
+    await fetchAllLokasi();
+    await fetchOpd();
+  } catch (err) {
+    showFeedback(fb, err.message || 'Gagal menghubungi server.', false);
+  }
+});
+
+document.getElementById('formSignup').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fb = document.getElementById('signupFeedback');
+  try {
+    const res = await fetch('/api/auth/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nama: document.getElementById('signupNama').value.trim(),
+        username: document.getElementById('signupUsername').value.trim(),
+        password: document.getElementById('signupPassword').value
+      })
+    });
+    const json = await res.json();
+    if (!json.ok) {
+      showFeedback(fb, json.message || 'Pendaftaran gagal.', false);
+      return;
+    }
+    localStorage.setItem(AUTH_TOKEN_KEY, json.token);
+    e.target.reset();
+    showMainApp(json.user);
+    await fetchAllLokasi();
+    await fetchOpd();
+  } catch (err) {
+    showFeedback(fb, err.message || 'Gagal menghubungi server.', false);
+  }
+});
+
+document.getElementById('btnLogout').addEventListener('click', () => {
+  localStorage.removeItem(AUTH_TOKEN_KEY);
+  currentUser = null;
+  showAuthScreen();
+});
+
 // Init
 (async function init() {
-  await fetchAllLokasi();
-  await fetchOpd();
+  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  if (!token) {
+    showAuthScreen();
+    return;
+  }
+  try {
+    const res = await fetch('/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const json = await res.json();
+    if (!json.ok || !json.user) {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      showAuthScreen();
+      return;
+    }
+    showMainApp(json.user);
+    await fetchAllLokasi();
+    await fetchOpd();
+  } catch {
+    showAuthScreen();
+  }
 })();

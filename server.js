@@ -1,12 +1,58 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 const SUPABASE_REST_URL = (process.env.SUPABASE_REST_URL || 'https://suvaetggdbappdqczblw.supabase.co/rest/v1').replace(/\/+$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_publishable_ph0E9FwOUU__k-vCTzwtXA_8GoCiFKn';
+const AUTH_SECRET = process.env.AUTH_SECRET || 'absen-semarang-lokal-secret-2026';
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  const [salt, keyHex] = String(storedHash || '').split(':');
+  if (!salt || !keyHex) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const keyBuf = Buffer.from(keyHex, 'hex');
+  if (derived.length !== keyBuf.length) return false;
+  return crypto.timingSafeEqual(derived, keyBuf);
+}
+
+function createToken(user) {
+  const payload = Buffer.from(
+    JSON.stringify({
+      id: user.id,
+      username: user.username,
+      nama: user.nama,
+      exp: Date.now() + 7 * 24 * 60 * 60 * 1000
+    })
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', AUTH_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyToken(token) {
+  const [payload, sig] = String(token || '').split('.');
+  if (!payload || !sig) return null;
+  const expected = crypto.createHmac('sha256', AUTH_SECRET).update(payload).digest('base64url');
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!data.exp || data.exp < Date.now()) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -165,6 +211,74 @@ async function handleRequest(req, res) {
   const pathname = url.pathname;
 
   try {
+    // --- Auth Endpoints (Supabase) ---
+    if (pathname === '/api/auth/signup' && req.method === 'POST') {
+      const body = await parseBody(req);
+      const username = String(body.username || '').trim().toLowerCase();
+      const nama = String(body.nama || '').trim();
+      const password = String(body.password || '');
+
+      if (!username || username.length < 3 || !/^[a-z0-9_.-]+$/.test(username)) {
+        return sendJson(res, 400, { ok: false, message: 'Username minimal 3 karakter (huruf kecil, angka, titik, atau _).' });
+      }
+      if (!nama) {
+        return sendJson(res, 400, { ok: false, message: 'Nama lengkap wajib diisi.' });
+      }
+      if (password.length < 4) {
+        return sendJson(res, 400, { ok: false, message: 'Password minimal 4 karakter.' });
+      }
+
+      const existing = await supabaseFetch(`/users?username=eq.${encodeURIComponent(username)}&select=id`);
+      if (existing && existing.length > 0) {
+        return sendJson(res, 400, { ok: false, message: 'Username sudah terdaftar. Silakan login.' });
+      }
+
+      const inserted = await supabaseFetch('/users', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          username,
+          nama,
+          password_hash: hashPassword(password)
+        })
+      });
+      const user = inserted?.[0];
+      const safeUser = { id: user.id, username: user.username, nama: user.nama };
+      return sendJson(res, 201, { ok: true, user: safeUser, token: createToken(safeUser) });
+    }
+
+    if (pathname === '/api/auth/login' && req.method === 'POST') {
+      const body = await parseBody(req);
+      const username = String(body.username || '').trim().toLowerCase();
+      const password = String(body.password || '');
+
+      if (!username || !password) {
+        return sendJson(res, 400, { ok: false, message: 'Username dan password wajib diisi.' });
+      }
+
+      const rows = await supabaseFetch(`/users?username=eq.${encodeURIComponent(username)}&select=id,username,nama,password_hash`);
+      const user = rows?.[0];
+      if (!user || !verifyPassword(password, user.password_hash)) {
+        return sendJson(res, 401, { ok: false, message: 'Username atau password salah.' });
+      }
+
+      const safeUser = { id: user.id, username: user.username, nama: user.nama };
+      return sendJson(res, 200, { ok: true, user: safeUser, token: createToken(safeUser) });
+    }
+
+    if (pathname === '/api/auth/me' && req.method === 'GET') {
+      const authHeader = String(req.headers.authorization || '');
+      const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+      const decoded = verifyToken(token);
+      if (!decoded) {
+        return sendJson(res, 401, { ok: false, message: 'Sesi tidak valid atau sudah berakhir.' });
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        user: { id: decoded.id, username: decoded.username, nama: decoded.nama }
+      });
+    }
+
     // --- OPD Endpoints (Supabase) ---
     if (pathname === '/api/opd' && req.method === 'GET') {
       const [opdList, lokasiList] = await Promise.all([
