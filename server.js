@@ -6,8 +6,8 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
-const SUPABASE_REST_URL = (process.env.SUPABASE_REST_URL || 'https://suvaetggdbappdqczblw.supabase.co/rest/v1').replace(/\/+$/, '');
-const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_publishable_ph0E9FwOUU__k-vCTzwtXA_8GoCiFKn';
+const SUPABASE_REST_URL = (process.env.SUPABASE_REST_URL || 'https://ryknyqqercmscerpsgnx.supabase.co/rest/v1').replace(/\/+$/, '');
+const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_publishable_7pG7PlJwgRDVBQz2pJ7LJA_89XndTPH';
 const AUTH_SECRET = process.env.AUTH_SECRET || 'absen-semarang-lokal-secret-2026';
 
 function hashPassword(password) {
