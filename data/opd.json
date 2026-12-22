@@ -1,0 +1,20 @@
+[
+  { "id": 1, "kode": "001", "nama": "BADAN KEPEGAWAIAN, PENDIDIKAN DAN PELATIHAN" },
+  { "id": 2, "kode": "002", "nama": "BADAN KESATUAN BANGSA DAN POLITIK" },
+  { "id": 3, "kode": "003", "nama": "BADAN PENANGGULANGAN BENCANA DAERAH" },
+  { "id": 4, "kode": "004", "nama": "BADAN PENDAPATAN DAERAH" },
+  { "id": 5, "kode": "005", "nama": "BADAN PENGELOLAAN KEUANGAN DAN ASET DAERAH" },
+  { "id": 6, "kode": "006", "nama": "BADAN PERENCANAAN PEMBANGUNAN DAERAH" },
+  { "id": 7, "kode": "007", "nama": "DINAS ARSIP DAN PERPUSTAKAAN" },
+  { "id": 8, "kode": "008", "nama": "DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL" },
+  { "id": 9, "kode": "009", "nama": "DINAS KESEHATAN" },
+  { "id": 10, "kode": "010", "nama": "DINAS KOMUNIKASI, INFORMATIKA, STATISTIK DAN PERSANDIAN" },
+  { "id": 11, "kode": "011", "nama": "DINAS LINGKUNGAN HIDUP" },
+  { "id": 12, "kode": "012", "nama": "DINAS PEKERJAAN UMUM" },
+  { "id": 13, "kode": "013", "nama": "DINAS PENDIDIKAN" },
+  { "id": 14, "kode": "014", "nama": "DINAS PERHUBUNGAN" },
+  { "id": 15, "kode": "015", "nama": "DINAS SOSIAL" },
+  { "id": 16, "kode": "016", "nama": "SATUAN POLISI PAMONG PRAJA" },
+  { "id": 17, "kode": "017", "nama": "SEKRETARIAT DAERAH" },
+  { "id": 18, "kode": "018", "nama": "KECAMATAN SEMARANG TENGAH" }
+]
