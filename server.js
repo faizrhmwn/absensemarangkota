@@ -9,6 +9,13 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const SUPABASE_REST_URL = (process.env.SUPABASE_REST_URL || 'https://ryknyqqercmscerpsgnx.supabase.co/rest/v1').replace(/\/+$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_publishable_7pG7PlJwgRDVBQz2pJ7LJA_89XndTPH';
 const AUTH_SECRET = process.env.AUTH_SECRET || 'absen-semarang-lokal-secret-2026';
+const LEGACY_ADMIN_USERNAMES = new Set(['faiz', '1234', 'hafizhakbar14']);
+
+function resolveUserRole(user) {
+  if (user && user.role) return user.role;
+  if (user && LEGACY_ADMIN_USERNAMES.has(String(user.username || '').toLowerCase())) return 'admin';
+  return 'viewer';
+}
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -31,6 +38,7 @@ function createToken(user) {
       id: user.id,
       username: user.username,
       nama: user.nama,
+      role: resolveUserRole(user),
       exp: Date.now() + 7 * 24 * 60 * 60 * 1000
     })
   ).toString('base64url');
@@ -52,6 +60,21 @@ function verifyToken(token) {
   } catch {
     return null;
   }
+}
+
+function requireAdmin(req, res) {
+  const authHeader = String(req.headers.authorization || '');
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+  const decoded = verifyToken(token);
+  if (!decoded) {
+    sendJson(res, 401, { ok: false, message: 'Silakan login terlebih dahulu.' });
+    return null;
+  }
+  if (resolveUserRole(decoded) !== 'admin') {
+    sendJson(res, 403, { ok: false, message: 'Akses ditolak: akun viewer hanya dapat melihat data.' });
+    return null;
+  }
+  return decoded;
 }
 
 const MIME_TYPES = {
@@ -233,17 +256,31 @@ async function handleRequest(req, res) {
         return sendJson(res, 400, { ok: false, message: 'Username sudah terdaftar. Silakan login.' });
       }
 
-      const inserted = await supabaseFetch('/users', {
-        method: 'POST',
-        headers: { Prefer: 'return=representation' },
-        body: JSON.stringify({
-          username,
-          nama,
-          password_hash: hashPassword(password)
-        })
-      });
+      let inserted;
+      try {
+        inserted = await supabaseFetch('/users', {
+          method: 'POST',
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({
+            username,
+            nama,
+            password_hash: hashPassword(password),
+            role: 'viewer'
+          })
+        });
+      } catch {
+        inserted = await supabaseFetch('/users', {
+          method: 'POST',
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({
+            username,
+            nama,
+            password_hash: hashPassword(password)
+          })
+        });
+      }
       const user = inserted?.[0];
-      const safeUser = { id: user.id, username: user.username, nama: user.nama };
+      const safeUser = { id: user.id, username: user.username, nama: user.nama, role: resolveUserRole(user) };
       return sendJson(res, 201, { ok: true, user: safeUser, token: createToken(safeUser) });
     }
 
@@ -256,13 +293,13 @@ async function handleRequest(req, res) {
         return sendJson(res, 400, { ok: false, message: 'Username dan password wajib diisi.' });
       }
 
-      const rows = await supabaseFetch(`/users?username=eq.${encodeURIComponent(username)}&select=id,username,nama,password_hash`);
+      const rows = await supabaseFetch(`/users?username=eq.${encodeURIComponent(username)}&select=*`);
       const user = rows?.[0];
       if (!user || !verifyPassword(password, user.password_hash)) {
         return sendJson(res, 401, { ok: false, message: 'Username atau password salah.' });
       }
 
-      const safeUser = { id: user.id, username: user.username, nama: user.nama };
+      const safeUser = { id: user.id, username: user.username, nama: user.nama, role: resolveUserRole(user) };
       return sendJson(res, 200, { ok: true, user: safeUser, token: createToken(safeUser) });
     }
 
@@ -275,7 +312,7 @@ async function handleRequest(req, res) {
       }
       return sendJson(res, 200, {
         ok: true,
-        user: { id: decoded.id, username: decoded.username, nama: decoded.nama }
+        user: { id: decoded.id, username: decoded.username, nama: decoded.nama, role: resolveUserRole(decoded) }
       });
     }
 
@@ -299,6 +336,7 @@ async function handleRequest(req, res) {
     }
 
     if (pathname === '/api/opd' && req.method === 'POST') {
+      if (!requireAdmin(req, res)) return;
       const body = await parseBody(req);
       const kode = String(body.kode || '').trim();
       const nama = String(body.nama || '').trim().toUpperCase();
@@ -314,6 +352,7 @@ async function handleRequest(req, res) {
     }
 
     if (pathname.startsWith('/api/opd/') && req.method === 'DELETE') {
+      if (!requireAdmin(req, res)) return;
       const id = Number(pathname.split('/').pop());
       await supabaseFetch(`/opd?id=eq.${id}`, { method: 'DELETE' });
       return sendJson(res, 200, { ok: true });
@@ -328,6 +367,7 @@ async function handleRequest(req, res) {
     }
 
     if (pathname === '/api/lokasi' && req.method === 'POST') {
+      if (!requireAdmin(req, res)) return;
       const body = await parseBody(req);
       const opdId = Number(body.opd_id);
       const keterangan = String(body.keterangan || '').trim().toUpperCase();
@@ -356,6 +396,7 @@ async function handleRequest(req, res) {
     }
 
     if (pathname.startsWith('/api/lokasi/') && req.method === 'PUT') {
+      if (!requireAdmin(req, res)) return;
       const id = Number(pathname.split('/').pop());
       const body = await parseBody(req);
       const keterangan = String(body.keterangan || '').trim().toUpperCase();
@@ -380,6 +421,7 @@ async function handleRequest(req, res) {
     }
 
     if (pathname.startsWith('/api/lokasi/') && req.method === 'DELETE') {
+      if (!requireAdmin(req, res)) return;
       const id = Number(pathname.split('/').pop());
       await supabaseFetch(`/lokasi_absen?id=eq.${id}`, { method: 'DELETE' });
       return sendJson(res, 200, { ok: true });

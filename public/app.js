@@ -34,6 +34,18 @@ const sections = document.querySelectorAll('.view-section');
 const pageTitle = document.getElementById('pageTitle');
 const pageBreadcrumb = document.getElementById('pageBreadcrumb');
 
+function isAdmin() {
+  return currentUser && currentUser.role === 'admin';
+}
+
+function authHeaders(extra = {}) {
+  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  return {
+    ...extra,
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
+  };
+}
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -180,7 +192,7 @@ function renderOpdList() {
                 <div class="opd-meta">Kode: ${escapeHtml(opd.kode)} &bull; ${opd.jumlah_lokasi || 0} Lokasi</div>
               </div>
             </div>
-            <button type="button" class="btn-blue btn-kelola" data-id="${opd.id}">Kelola</button>
+            <button type="button" class="btn-blue btn-kelola" data-id="${opd.id}">${isAdmin() ? 'Kelola' : 'Lihat'}</button>
           </div>
         `;
       })
@@ -271,7 +283,7 @@ document.getElementById('formModalOpd').addEventListener('submit', async (e) => 
   try {
     const res = await fetch('/api/opd', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         kode: document.getElementById('modalOpdKode').value.trim(),
         nama: document.getElementById('modalOpdNama').value.trim()
@@ -424,8 +436,8 @@ function renderKelolaLokasiRows() {
             </div>
             <div class="btn-group">
               <button type="button" class="btn-blue btn-lihat-lokasi" data-id="${lok.id}">Lihat</button>
-              <button type="button" class="btn-outline-sm btn-edit-lokasi" data-id="${lok.id}">Edit Polygon</button>
-              <button type="button" class="btn-del btn-hapus-lokasi" data-id="${lok.id}">Hapus</button>
+              ${isAdmin() ? `<button type="button" class="btn-outline-sm btn-edit-lokasi" data-id="${lok.id}">Edit Polygon</button>
+              <button type="button" class="btn-del btn-hapus-lokasi" data-id="${lok.id}">Hapus</button>` : ''}
             </div>
           </div>
         `;
@@ -462,7 +474,15 @@ function renderKelolaLokasiRows() {
 
     container.querySelectorAll('.btn-hapus-lokasi').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        await fetch(`/api/lokasi/${btn.dataset.id}`, { method: 'DELETE' });
+        const res = await fetch(`/api/lokasi/${btn.dataset.id}`, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          alert(json.message || 'Gagal menghapus lokasi.');
+          return;
+        }
         await fetchAllLokasi();
         await fetchOpd();
         await loadKelolaLokasi();
@@ -655,7 +675,7 @@ document.getElementById('formModalLokasi').addEventListener('submit', async (e) 
   try {
     const res = await fetch(url, {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(payload)
     });
     const text = await res.text();
@@ -690,7 +710,7 @@ function renderMasterOpdTable() {
         <td>${escapeHtml(o.kode)}</td>
         <td>${escapeHtml(o.nama)}</td>
         <td>${o.jumlah_lokasi || 0}</td>
-        <td><button type="button" class="btn-del" data-id="${o.id}">Hapus</button></td>
+        <td>${isAdmin() ? `<button type="button" class="btn-del" data-id="${o.id}">Hapus</button>` : '<span class="muted-sm">Hanya Lihat</span>'}</td>
       </tr>
     `
     )
@@ -698,7 +718,15 @@ function renderMasterOpdTable() {
 
   tbody.querySelectorAll('.btn-del').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      await fetch(`/api/opd/${btn.dataset.id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/opd/${btn.dataset.id}`, {
+        method: 'DELETE',
+        headers: authHeaders()
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        alert(json.message || 'Gagal menghapus OPD.');
+        return;
+      }
       await fetchAllLokasi();
       await fetchOpd();
     });
@@ -709,7 +737,7 @@ document.getElementById('formAddOpdInline').addEventListener('submit', async (e)
   e.preventDefault();
   const res = await fetch('/api/opd', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({
       kode: document.getElementById('inlineOpdKode').value.trim(),
       nama: document.getElementById('inlineOpdNama').value.trim()
@@ -742,6 +770,12 @@ function showMainApp(user) {
   const displayName = user.nama || user.username || 'User';
   document.getElementById('profileName').textContent = displayName;
   document.getElementById('profileAvatar').textContent = displayName.charAt(0).toUpperCase();
+  document.getElementById('profileRole').textContent = isAdmin() ? 'Admin' : 'Viewer (Hanya Lihat)';
+
+  const adminOnly = isAdmin();
+  document.getElementById('btnOpenTambahOpd').hidden = !adminOnly;
+  document.getElementById('btnOpenTambahLokasi').hidden = !adminOnly;
+  document.getElementById('formAddOpdInline').hidden = !adminOnly;
 }
 
 document.getElementById('tabLogin').addEventListener('click', () => {
