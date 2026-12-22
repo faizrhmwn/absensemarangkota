@@ -447,15 +447,13 @@ function renderKelolaLokasiRows() {
         }
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        mapKelola.once('moveend', () => {
-          entry.marker.openPopup();
-        });
-
+        mapKelola.invalidateSize();
         if (entry.focusLayer && entry.focusLayer.getBounds) {
-          mapKelola.fitBounds(entry.focusLayer.getBounds(), { padding: [50, 50], maxZoom: 18, animate: true });
+          mapKelola.fitBounds(entry.focusLayer.getBounds(), { padding: [50, 50], maxZoom: 17, animate: false });
         } else {
-          mapKelola.setView([entry.lat, entry.lng], 18, { animate: true });
+          mapKelola.setView([entry.lat, entry.lng], 17, { animate: false });
         }
+        entry.marker.openPopup();
       });
     });
 
