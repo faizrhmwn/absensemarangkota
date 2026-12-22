@@ -213,7 +213,26 @@
           </form>
           <div id="masterOpdFeedback" class="feedback" hidden></div>
 
-          <div class="table-wrap" style="margin-top: 16px;">
+          <div class="toolbar" style="margin-top: 16px;">
+            <div class="search-box">
+              <span class="search-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </span>
+              <input type="text" id="searchMasterOpd" placeholder="Cari OPD" />
+            </div>
+            <select id="perPageMasterSelect" class="per-page-select">
+              <option value="10">10 / halaman</option>
+              <option value="25" selected>25 / halaman</option>
+              <option value="50">50 / halaman</option>
+            </select>
+          </div>
+
+          <div class="pagination-bar">
+            <span class="range-info" id="masterOpdRangeInfo">0 dari 0 OPD</span>
+            <div class="pagination-buttons" id="masterOpdPagination"></div>
+          </div>
+
+          <div class="table-wrap">
             <table>
               <thead>
                 <tr>

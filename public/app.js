@@ -19,6 +19,10 @@ let lokasiPerPage = 25;
 let lokasiSearchQuery = '';
 let selectedOpd = null;
 
+let masterPage = 1;
+let masterPerPage = 25;
+let masterSearchQuery = '';
+
 // Maps
 let mapKelola = null;
 let kelolaLayerGroup = null;
@@ -703,35 +707,74 @@ document.getElementById('formModalLokasi').addEventListener('submit', async (e) 
 function renderMasterOpdTable() {
   const tbody = document.getElementById('masterOpdBody');
   if (!tbody) return;
-  tbody.innerHTML = opdCache
-    .map(
-      (o) => `
-      <tr>
-        <td>${escapeHtml(o.kode)}</td>
-        <td>${escapeHtml(o.nama)}</td>
-        <td>${o.jumlah_lokasi || 0}</td>
-        <td>${isAdmin() ? `<button type="button" class="btn-del" data-id="${o.id}">Hapus</button>` : '<span class="muted-sm">Hanya Lihat</span>'}</td>
-      </tr>
-    `
-    )
-    .join('');
 
-  tbody.querySelectorAll('.btn-del').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const res = await fetch(`/api/opd/${btn.dataset.id}`, {
-        method: 'DELETE',
-        headers: authHeaders()
+  const filtered = opdCache.filter(
+    (o) =>
+      o.nama.toLowerCase().includes(masterSearchQuery.toLowerCase()) ||
+      o.kode.toLowerCase().includes(masterSearchQuery.toLowerCase())
+  );
+
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / masterPerPage));
+  if (masterPage > totalPages) masterPage = totalPages;
+
+  const startIdx = (masterPage - 1) * masterPerPage;
+  const endIdx = Math.min(startIdx + masterPerPage, total);
+  const pageItems = filtered.slice(startIdx, endIdx);
+
+  document.getElementById('masterOpdRangeInfo').textContent =
+    total === 0 ? '0 dari 0 OPD' : `${startIdx + 1}–${endIdx} dari ${total} OPD`;
+
+  if (pageItems.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="muted-sm" style="text-align:center;">Tidak ada OPD yang cocok.</td></tr>';
+  } else {
+    tbody.innerHTML = pageItems
+      .map(
+        (o) => `
+        <tr>
+          <td>${escapeHtml(o.kode)}</td>
+          <td>${escapeHtml(o.nama)}</td>
+          <td>${o.jumlah_lokasi || 0}</td>
+          <td>${isAdmin() ? `<button type="button" class="btn-del" data-id="${o.id}">Hapus</button>` : '<span class="muted-sm">Hanya Lihat</span>'}</td>
+        </tr>
+      `
+      )
+      .join('');
+
+    tbody.querySelectorAll('.btn-del').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await fetch(`/api/opd/${btn.dataset.id}`, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          alert(json.message || 'Gagal menghapus OPD.');
+          return;
+        }
+        await fetchAllLokasi();
+        await fetchOpd();
       });
-      const json = await res.json();
-      if (!json.ok) {
-        alert(json.message || 'Gagal menghapus OPD.');
-        return;
-      }
-      await fetchAllLokasi();
-      await fetchOpd();
     });
+  }
+
+  renderPaginationButtons('masterOpdPagination', masterPage, totalPages, (p) => {
+    masterPage = p;
+    renderMasterOpdTable();
   });
 }
+
+document.getElementById('searchMasterOpd').addEventListener('input', (e) => {
+  masterSearchQuery = e.target.value;
+  masterPage = 1;
+  renderMasterOpdTable();
+});
+
+document.getElementById('perPageMasterSelect').addEventListener('change', (e) => {
+  masterPerPage = Number(e.target.value);
+  masterPage = 1;
+  renderMasterOpdTable();
+});
 
 document.getElementById('formAddOpdInline').addEventListener('submit', async (e) => {
   e.preventDefault();
