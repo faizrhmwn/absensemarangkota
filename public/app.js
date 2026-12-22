@@ -208,11 +208,33 @@ function renderPaginationButtons(containerId, activePage, totalPages, onPageChan
   prevBtn.addEventListener('click', () => onPageChange(activePage - 1));
   pagEl.appendChild(prevBtn);
 
-  for (let p = 1; p <= totalPages; p++) {
+  const pagesToShow = [];
+  if (totalPages <= 7) {
+    for (let p = 1; p <= totalPages; p++) pagesToShow.push(p);
+  } else {
+    pagesToShow.push(1);
+    if (activePage > 3) pagesToShow.push('...');
+    const start = Math.max(2, activePage - 1);
+    const end = Math.min(totalPages - 1, activePage + 1);
+    for (let p = start; p <= end; p++) pagesToShow.push(p);
+    if (activePage < totalPages - 2) pagesToShow.push('...');
+    pagesToShow.push(totalPages);
+  }
+
+  for (const item of pagesToShow) {
+    if (item === '...') {
+      const span = document.createElement('span');
+      span.className = 'page-ellipsis';
+      span.textContent = '...';
+      span.style.padding = '0 6px';
+      span.style.color = '#64748b';
+      pagEl.appendChild(span);
+      continue;
+    }
     const pBtn = document.createElement('button');
-    pBtn.className = `page-btn ${p === activePage ? 'active' : ''}`;
-    pBtn.textContent = String(p);
-    pBtn.addEventListener('click', () => onPageChange(p));
+    pBtn.className = `page-btn ${item === activePage ? 'active' : ''}`;
+    pBtn.textContent = String(item);
+    pBtn.addEventListener('click', () => onPageChange(item));
     pagEl.appendChild(pBtn);
   }
 

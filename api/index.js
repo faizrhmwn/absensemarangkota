@@ -129,7 +129,7 @@ module.exports = async (req, res) => {
     // --- OPD Endpoints ---
     if (pathname === '/api/opd' && req.method === 'GET') {
       const [opdList, lokasiList] = await Promise.all([
-        supabaseFetch('/opd?select=id,kode,nama&order=kode.asc'),
+        supabaseFetch('/opd?select=id,kode,nama&order=id.asc'),
         supabaseFetch('/lokasi_absen?select=id,opd_id')
       ]);
 
