@@ -448,11 +448,7 @@ function renderKelolaLokasiRows() {
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
         mapKelola.invalidateSize();
-        if (entry.focusLayer && entry.focusLayer.getBounds) {
-          mapKelola.fitBounds(entry.focusLayer.getBounds(), { padding: [50, 50], maxZoom: 17, animate: false });
-        } else {
-          mapKelola.setView([entry.lat, entry.lng], 17, { animate: false });
-        }
+        mapKelola.setView([entry.lat, entry.lng], 17, { animate: false });
         entry.marker.openPopup();
       });
     });
