@@ -377,6 +377,26 @@ body {
   cursor: not-allowed;
 }
 
+.page-ellipsis-btn {
+  color: var(--muted);
+}
+
+.page-ellipsis-btn:hover {
+  border-color: var(--blue-primary);
+  color: var(--blue-primary);
+}
+
+.page-jump-input {
+  width: 58px;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--blue-primary);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  text-align: center;
+  outline: none;
+}
+
 /* OPD & Lokasi List Rows */
 .opd-list {
   display: flex;

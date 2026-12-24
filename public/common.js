@@ -58,12 +58,44 @@ function renderPaginationButtons(containerId, activePage, totalPages, onPageChan
 
   for (const item of pagesToShow) {
     if (item === '...') {
-      const span = document.createElement('span');
-      span.className = 'page-ellipsis';
-      span.textContent = '...';
-      span.style.padding = '0 6px';
-      span.style.color = '#64748b';
-      pagEl.appendChild(span);
+      const dotBtn = document.createElement('button');
+      dotBtn.type = 'button';
+      dotBtn.className = 'page-btn page-ellipsis-btn';
+      dotBtn.title = `Loncat ke halaman (1–${totalPages})`;
+      dotBtn.textContent = '...';
+      dotBtn.addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '1';
+        input.max = String(totalPages);
+        input.className = 'page-jump-input';
+        input.placeholder = `1-${totalPages}`;
+        input.title = 'Ketik nomor halaman lalu tekan Enter';
+
+        const commitJump = () => {
+          const val = parseInt(input.value, 10);
+          if (!Number.isNaN(val)) {
+            const target = Math.max(1, Math.min(totalPages, val));
+            onPageChange(target);
+          } else {
+            input.replaceWith(dotBtn);
+          }
+        };
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commitJump();
+          } else if (e.key === 'Escape') {
+            input.replaceWith(dotBtn);
+          }
+        });
+        input.addEventListener('blur', commitJump);
+
+        dotBtn.replaceWith(input);
+        input.focus();
+      });
+      pagEl.appendChild(dotBtn);
       continue;
     }
     const pBtn = document.createElement('button');
