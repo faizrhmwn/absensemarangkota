@@ -204,6 +204,7 @@ body {
   gap: 10px;
   width: 100%;
   text-align: left;
+  text-decoration: none;
   padding: 10px 12px;
   border: none;
   border-radius: 10px;
@@ -483,6 +484,8 @@ body {
 
 /* Buttons */
 .btn-blue {
+  display: inline-block;
+  text-decoration: none;
   background: var(--blue-primary);
   color: #fff;
   border: none;
@@ -509,6 +512,8 @@ body {
 }
 
 .btn-outline-sm {
+  display: inline-block;
+  text-decoration: none;
   background: #fff;
   border: 1px solid var(--border);
   color: var(--text);

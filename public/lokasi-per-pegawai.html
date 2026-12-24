@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lokasi Per Pegawai - Lokasi Kerja OPD</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="blue-banner"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="profile-card">
+        <div class="avatar-circle" id="profileAvatar">F</div>
+        <div class="profile-name" id="profileName">...</div>
+        <div class="profile-role" id="profileRole">...</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Pengaturan</div>
+        <a class="nav-item" href="/lokasi-per-opd.html">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          <span>Lokasi Per OPD</span>
+        </a>
+        <a class="nav-item active" href="/lokasi-per-pegawai.html">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </span>
+          <span>Lokasi Per Pegawai</span>
+        </a>
+
+        <div class="nav-group-label">Data Master</div>
+        <a class="nav-item" href="/data-opd.html">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
+          </span>
+          <span>Data OPD</span>
+        </a>
+
+        <div class="nav-group-label">Akun</div>
+        <button type="button" id="btnLogout" class="nav-item nav-logout">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          </span>
+          <span>Keluar</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1>Lokasi Per Pegawai</h1>
+        <div class="breadcrumb">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>/ Lokasi Per Pegawai</span>
+        </div>
+      </div>
+
+      <section class="panel-card">
+        <div class="panel-header">
+          <h2>Lokasi Per Pegawai</h2>
+        </div>
+        <p class="muted-sm">
+          Kelola zona lokasi kerja tiap OPD melalui menu <a href="/lokasi-per-opd.html">Lokasi Per OPD</a> atau lihat master OPD di menu <a href="/data-opd.html">Data OPD</a>.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script src="/common.js"></script>
+  <script>
+    requireAuth();
+  </script>
+</body>
+</html>

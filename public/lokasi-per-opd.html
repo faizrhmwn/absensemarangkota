@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lokasi Per OPD - Lokasi Kerja OPD</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="blue-banner"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="profile-card">
+        <div class="avatar-circle" id="profileAvatar">F</div>
+        <div class="profile-name" id="profileName">...</div>
+        <div class="profile-role" id="profileRole">...</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Pengaturan</div>
+        <a class="nav-item active" href="/lokasi-per-opd.html">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          <span>Lokasi Per OPD</span>
+        </a>
+        <a class="nav-item" href="/lokasi-per-pegawai.html">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </span>
+          <span>Lokasi Per Pegawai</span>
+        </a>
+
+        <div class="nav-group-label">Data Master</div>
+        <a class="nav-item" href="/data-opd.html">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
+          </span>
+          <span>Data OPD</span>
+        </a>
+
+        <div class="nav-group-label">Akun</div>
+        <button type="button" id="btnLogout" class="nav-item nav-logout">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          </span>
+          <span>Keluar</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1>Lokasi Kerja</h1>
+        <div class="breadcrumb">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>/ Lokasi Kerja</span>
+        </div>
+      </div>
+
+      <section class="panel-card">
+        <div class="panel-header panel-header-flex">
+          <h2>List OPD</h2>
+          <button type="button" id="btnOpenTambahOpd" class="btn-blue" hidden>+ Tambah OPD</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input type="text" id="searchOpd" placeholder="Cari OPD" />
+          </div>
+          <select id="perPageSelect" class="per-page-select">
+            <option value="10">10 / halaman</option>
+            <option value="25" selected>25 / halaman</option>
+            <option value="50">50 / halaman</option>
+          </select>
+        </div>
+
+        <div class="pagination-bar">
+          <span class="range-info" id="opdRangeInfo">Memuat data...</span>
+          <div class="pagination-buttons" id="opdPagination"></div>
+        </div>
+
+        <div class="opd-list" id="opdListContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Tambah OPD -->
+  <div id="modalTambahOpd" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Tambah OPD Baru</h3>
+        <button type="button" class="modal-close" data-close="modalTambahOpd">&times;</button>
+      </div>
+      <form id="formModalOpd" class="form-stack">
+        <div class="form-group">
+          <label for="modalOpdKode">Kode OPD</label>
+          <input type="text" id="modalOpdKode" placeholder="Contoh: 019" maxlength="20" required />
+        </div>
+        <div class="form-group">
+          <label for="modalOpdNama">Nama OPD</label>
+          <input type="text" id="modalOpdNama" placeholder="Contoh: DINAS PARIWISATA" maxlength="150" required />
+        </div>
+        <div id="modalOpdFeedback" class="feedback" hidden></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline-sm" data-close="modalTambahOpd">Batal</button>
+          <button type="submit" class="btn-blue">Simpan OPD</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/common.js"></script>
+  <script>
+    let opdCache = [];
+    let currentPage = 1;
+    let perPage = 25;
+    let searchQuery = '';
+
+    async function fetchOpd() {
+      const res = await fetch('/api/opd');
+      const json = await res.json();
+      opdCache = json.data || [];
+      renderOpdList();
+    }
+
+    function renderOpdList() {
+      const filtered = opdCache.filter(
+        (o) =>
+          o.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          o.kode.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / perPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * perPage;
+      const endIdx = Math.min(startIdx + perPage, total);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
+      document.getElementById('opdRangeInfo').textContent =
+        total === 0 ? '0 dari 0 OPD' : `${startIdx + 1}–${endIdx} dari ${total} OPD`;
+
+      const container = document.getElementById('opdListContainer');
+      if (pageItems.length === 0) {
+        container.innerHTML = '<p class="muted-sm" style="padding: 16px 0;">Tidak ada OPD yang cocok.</p>';
+      } else {
+        container.innerHTML = pageItems
+          .map((opd) => {
+            const initial = (opd.nama || '?').charAt(0).toUpperCase();
+            return `
+              <div class="opd-row">
+                <div class="opd-left">
+                  <div class="opd-initial">${escapeHtml(initial)}</div>
+                  <div>
+                    <div class="opd-name">${escapeHtml(opd.nama)}</div>
+                    <div class="opd-meta">Kode: ${escapeHtml(opd.kode)} &bull; ${opd.jumlah_lokasi || 0} Lokasi</div>
+                  </div>
+                </div>
+                <a class="btn-blue" href="/kelola-opd.html?id=${opd.id}">${isAdmin() ? 'Kelola' : 'Lihat'}</a>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      renderPaginationButtons('opdPagination', currentPage, totalPages, (p) => {
+        currentPage = p;
+        renderOpdList();
+      });
+    }
+
+    document.getElementById('searchOpd').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      currentPage = 1;
+      renderOpdList();
+    });
+
+    document.getElementById('perPageSelect').addEventListener('change', (e) => {
+      perPage = Number(e.target.value);
+      currentPage = 1;
+      renderOpdList();
+    });
+
+    document.getElementById('btnOpenTambahOpd').addEventListener('click', () => {
+      document.getElementById('modalOpdFeedback').hidden = true;
+      document.getElementById('formModalOpd').reset();
+      document.getElementById('modalTambahOpd').hidden = false;
+    });
+
+    document.getElementById('formModalOpd').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('modalOpdFeedback');
+      try {
+        const res = await fetch('/api/opd', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({
+            kode: document.getElementById('modalOpdKode').value.trim(),
+            nama: document.getElementById('modalOpdNama').value.trim()
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showFeedback(fb, json.message || 'Gagal menambah OPD.', false);
+          return;
+        }
+        document.getElementById('modalTambahOpd').hidden = true;
+        await fetchOpd();
+      } catch (err) {
+        showFeedback(fb, err.message || 'Gagal menghubungi server.', false);
+      }
+    });
+
+    (async function init() {
+      const user = await requireAuth();
+      if (!user) return;
+      document.getElementById('btnOpenTambahOpd').hidden = !isAdmin();
+      await fetchOpd();
+    })();
+  </script>
+</body>
+</html>

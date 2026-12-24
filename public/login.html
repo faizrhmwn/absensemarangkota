@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk - Lokasi Kerja OPD</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3b7ddd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <h1>Lokasi Kerja OPD</h1>
+        <p>Silakan masuk atau daftar akun terlebih dahulu</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tabLogin" class="auth-tab active">Masuk</button>
+        <button type="button" id="tabSignup" class="auth-tab">Daftar Akun</button>
+      </div>
+
+      <form id="formLogin" class="form-stack">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Contoh: faiz" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Masukkan password" required autocomplete="current-password" />
+        </div>
+        <div id="loginFeedback" class="feedback" hidden></div>
+        <button type="submit" class="btn-blue btn-full">Masuk</button>
+      </form>
+
+      <form id="formSignup" class="form-stack" hidden>
+        <div class="form-group">
+          <label for="signupNama">Nama Lengkap</label>
+          <input type="text" id="signupNama" placeholder="Contoh: Faiz Rahmawan" required />
+        </div>
+        <div class="form-group">
+          <label for="signupUsername">Username</label>
+          <input type="text" id="signupUsername" placeholder="Minimal 3 karakter (huruf kecil/angka)" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" placeholder="Minimal 4 karakter" minlength="4" required autocomplete="new-password" />
+        </div>
+        <div id="signupFeedback" class="feedback" hidden></div>
+        <button type="submit" class="btn-blue btn-full">Daftar &amp; Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/common.js"></script>
+  <script>
+    (async function () {
+      const existing = localStorage.getItem(AUTH_TOKEN_KEY);
+      if (existing) {
+        try {
+          const r = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${existing}` } });
+          const j = await r.json();
+          if (j.ok && j.user) {
+            window.location.replace('/lokasi-per-opd.html');
+            return;
+          }
+        } catch {}
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+      }
+    })();
+
+    document.getElementById('tabLogin').addEventListener('click', () => {
+      document.getElementById('tabLogin').classList.add('active');
+      document.getElementById('tabSignup').classList.remove('active');
+      document.getElementById('formLogin').hidden = false;
+      document.getElementById('formSignup').hidden = true;
+      document.getElementById('loginFeedback').hidden = true;
+    });
+
+    document.getElementById('tabSignup').addEventListener('click', () => {
+      document.getElementById('tabSignup').classList.add('active');
+      document.getElementById('tabLogin').classList.remove('active');
+      document.getElementById('formSignup').hidden = false;
+      document.getElementById('formLogin').hidden = true;
+      document.getElementById('signupFeedback').hidden = true;
+    });
+
+    document.getElementById('formLogin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('loginFeedback');
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('loginUsername').value.trim(),
+            password: document.getElementById('loginPassword').value
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showFeedback(fb, json.message || 'Login gagal.', false);
+          return;
+        }
+        localStorage.setItem(AUTH_TOKEN_KEY, json.token);
+        window.location.replace('/lokasi-per-opd.html');
+      } catch (err) {
+        showFeedback(fb, err.message || 'Gagal menghubungi server.', false);
+      }
+    });
+
+    document.getElementById('formSignup').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('signupFeedback');
+      try {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nama: document.getElementById('signupNama').value.trim(),
+            username: document.getElementById('signupUsername').value.trim(),
+            password: document.getElementById('signupPassword').value
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showFeedback(fb, json.message || 'Pendaftaran gagal.', false);
+          return;
+        }
+        localStorage.setItem(AUTH_TOKEN_KEY, json.token);
+        window.location.replace('/lokasi-per-opd.html');
+      } catch (err) {
+        showFeedback(fb, err.message || 'Gagal menghubungi server.', false);
+      }
+    });
+  </script>
+</body>
+</html>

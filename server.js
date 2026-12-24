@@ -39,7 +39,7 @@ function createToken(user) {
       username: user.username,
       nama: user.nama,
       role: resolveUserRole(user),
-      exp: Date.now() + 7 * 24 * 60 * 60 * 1000
+      iat: Date.now()
     })
   ).toString('base64url');
   const sig = crypto.createHmac('sha256', AUTH_SECRET).update(payload).digest('base64url');
@@ -55,7 +55,7 @@ function verifyToken(token) {
   if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return null;
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    if (!data.exp || data.exp < Date.now()) return null;
+    if (data.exp && data.exp < Date.now()) return null;
     return data;
   } catch {
     return null;
@@ -210,7 +210,13 @@ function parseBody(req) {
 }
 
 function serveStatic(req, res, urlPath) {
-  const safePath = urlPath === '/' ? '/index.html' : urlPath;
+  let safePath = urlPath === '/' ? '/index.html' : urlPath;
+  if (!path.extname(safePath) && !safePath.endsWith('/')) {
+    const withHtml = path.normalize(path.join(PUBLIC_DIR, `${safePath}.html`));
+    if (withHtml.startsWith(PUBLIC_DIR) && fs.existsSync(withHtml)) {
+      safePath = `${safePath}.html`;
+    }
+  }
   const resolved = path.normalize(path.join(PUBLIC_DIR, safePath));
   if (!resolved.startsWith(PUBLIC_DIR)) {
     res.writeHead(403);

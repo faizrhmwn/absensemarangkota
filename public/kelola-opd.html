@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelola Lokasi OPD - Lokasi Kerja OPD</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="blue-banner"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="profile-card">
+        <div class="avatar-circle" id="profileAvatar">F</div>
+        <div class="profile-name" id="profileName">...</div>
+        <div class="profile-role" id="profileRole">...</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Pengaturan</div>
+        <a class="nav-item active" href="/lokasi-per-opd.html">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          <span>Lokasi Per OPD</span>
+        </a>
+        <a class="nav-item" href="/lokasi-per-pegawai.html">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </span>
+          <span>Lokasi Per Pegawai</span>
+        </a>
+
+        <div class="nav-group-label">Data Master</div>
+        <a class="nav-item" href="/data-opd.html">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
+          </span>
+          <span>Data OPD</span>
+        </a>
+
+        <div class="nav-group-label">Akun</div>
+        <button type="button" id="btnLogout" class="nav-item nav-logout">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          </span>
+          <span>Keluar</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1>Lokasi Kerja</h1>
+        <div class="breadcrumb" id="pageBreadcrumb">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>/ Lokasi Kerja</span>
+        </div>
+      </div>
+
+      <section class="panel-card">
+        <div class="panel-header panel-header-flex">
+          <div>
+            <h2>List Lokasi Kerja</h2>
+            <div class="opd-subtitle" id="kelolaOpdTitle">Memuat...</div>
+          </div>
+          <div class="btn-group">
+            <a href="/lokasi-per-opd.html" class="btn-outline-sm">← Kembali</a>
+            <button type="button" id="btnOpenTambahLokasi" class="btn-blue" hidden>+ Tambah Lokasi</button>
+          </div>
+        </div>
+
+        <div id="mapKelola" class="map-box-wide"></div>
+
+        <div class="toolbar" style="margin-top: 16px;">
+          <div class="search-box">
+            <span class="search-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input type="text" id="searchLokasi" placeholder="Cari keterangan lokasi..." />
+          </div>
+          <select id="perPageLokasiSelect" class="per-page-select">
+            <option value="10">10 / halaman</option>
+            <option value="25" selected>25 / halaman</option>
+            <option value="50">50 / halaman</option>
+          </select>
+        </div>
+
+        <div class="pagination-bar">
+          <span class="range-info" id="lokasiRangeInfo">Memuat data...</span>
+          <div class="pagination-buttons" id="lokasiPagination"></div>
+        </div>
+
+        <div class="opd-list" id="kelolaLokasiList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Tambah / Edit Lokasi Polygon -->
+  <div id="modalTambahLokasi" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="modalLokasiTitle">Tambah Lokasi Kerja (Polygon)</h3>
+        <button type="button" class="modal-close" data-close="modalTambahLokasi">&times;</button>
+      </div>
+      <form id="formModalLokasi" class="form-stack">
+        <div class="form-group">
+          <label for="modalLokasiKeterangan">Keterangan Lokasi (varchar 100)</label>
+          <input type="text" id="modalLokasiKeterangan" maxlength="100" placeholder="Contoh: BALAIKOTA" required />
+        </div>
+
+        <div id="mapPickerModal" class="map-box-modal"></div>
+        <p class="hint">
+          <strong>Cara atur polygon:</strong> Klik di peta untuk tambah titik &bull; <strong>Geser (drag)</strong> titik untuk mengubah posisi &bull; Klik kanan pada titik untuk menghapus titik tersebut.
+        </p>
+
+        <div class="form-group">
+          <div class="panel-header-flex" style="margin-bottom: 4px;">
+            <label for="modalPolygon" style="margin:0;">Polygon (text JSON [lat, lng])</label>
+            <div class="btn-group">
+              <button type="button" id="btnUndoModalPoly" class="btn-outline-sm">Hapus Titik Terakhir</button>
+              <button type="button" id="btnResetModalPoly" class="btn-outline-sm">Reset Semua</button>
+            </div>
+          </div>
+          <textarea
+            id="modalPolygon"
+            rows="3"
+            placeholder='[[-6.9809,110.4130],[-6.9818,110.4120],[-6.9840,110.4137]]'
+            required
+          ></textarea>
+        </div>
+
+        <div id="modalLokasiFeedback" class="feedback" hidden></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline-sm" data-close="modalTambahLokasi">Batal</button>
+          <button type="submit" class="btn-blue">Simpan Polygon</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="/common.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const opdId = Number(params.get('id'));
+    let selectedOpd = null;
+    let kelolaLokasiList = [];
+    let lokasiPage = 1;
+    let lokasiPerPage = 25;
+    let lokasiSearchQuery = '';
+
+    let mapKelola = null;
+    let kelolaLayerGroup = null;
+    let lokasiMarkersMap = new Map();
+
+    let mapModal = null;
+    let modalDrawGroup = null;
+    let modalPolyPoints = [];
+    let editingLokasiId = null;
+
+    function initKelolaMap() {
+      if (mapKelola) return;
+      mapKelola = L.map('mapKelola').setView([-6.9932, 110.4203], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(mapKelola);
+      kelolaLayerGroup = L.layerGroup().addTo(mapKelola);
+    }
+
+    async function loadOpdInfo() {
+      if (!opdId) {
+        window.location.replace('/lokasi-per-opd.html');
+        return false;
+      }
+      const res = await fetch('/api/opd');
+      const json = await res.json();
+      selectedOpd = (json.data || []).find((o) => o.id === opdId);
+      if (!selectedOpd) {
+        window.location.replace('/lokasi-per-opd.html');
+        return false;
+      }
+      document.getElementById('kelolaOpdTitle').textContent = selectedOpd.nama;
+      document.title = `${selectedOpd.nama} - Lokasi Kerja OPD`;
+      document.getElementById('pageBreadcrumb').innerHTML =
+        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>/ Lokasi Kerja / ${escapeHtml(selectedOpd.nama)}</span>`;
+      return true;
+    }
+
+    async function loadKelolaLokasi() {
+      const res = await fetch(`/api/lokasi?opd_id=${opdId}`);
+      const json = await res.json();
+      kelolaLokasiList = json.data || [];
+      renderKelolaMapLayers();
+      renderKelolaLokasiRows();
+    }
+
+    function renderKelolaMapLayers() {
+      kelolaLayerGroup.clearLayers();
+      lokasiMarkersMap.clear();
+      const bounds = [];
+
+      for (const lok of kelolaLokasiList) {
+        let centerLat = lok.latitude;
+        let centerLng = lok.longitude;
+        let focusLayer = null;
+
+        if (lok.polygon) {
+          try {
+            const coords = JSON.parse(lok.polygon);
+            const poly = L.polygon(coords, { color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.25, weight: 2 })
+              .bindPopup(`<b>${escapeHtml(lok.keterangan)}</b>`)
+              .addTo(kelolaLayerGroup);
+            bounds.push(poly.getBounds());
+            focusLayer = poly;
+            if (centerLat == null || centerLng == null) {
+              const c = poly.getBounds().getCenter();
+              centerLat = c.lat;
+              centerLng = c.lng;
+            }
+          } catch {}
+        }
+
+        if (centerLat != null && centerLng != null) {
+          const marker = L.marker([centerLat, centerLng])
+            .bindPopup(`<b>${escapeHtml(lok.keterangan)}</b><br>${centerLat.toFixed(6)}, ${centerLng.toFixed(6)}`)
+            .addTo(kelolaLayerGroup);
+
+          lokasiMarkersMap.set(lok.id, { lat: centerLat, lng: centerLng, marker, focusLayer });
+          if (!focusLayer) bounds.push(L.latLngBounds([centerLat, centerLng], [centerLat, centerLng]));
+        }
+      }
+
+      if (bounds.length > 0) {
+        const combined = bounds[0];
+        for (let i = 1; i < bounds.length; i++) combined.extend(bounds[i]);
+        mapKelola.fitBounds(combined, { padding: [40, 40], maxZoom: 16 });
+      } else {
+        mapKelola.setView([-6.9932, 110.4203], 12);
+      }
+    }
+
+    function renderKelolaLokasiRows() {
+      const filtered = kelolaLokasiList.filter((l) =>
+        l.keterangan.toLowerCase().includes(lokasiSearchQuery.toLowerCase())
+      );
+
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / lokasiPerPage));
+      if (lokasiPage > totalPages) lokasiPage = totalPages;
+
+      const startIdx = (lokasiPage - 1) * lokasiPerPage;
+      const endIdx = Math.min(startIdx + lokasiPerPage, total);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
+      document.getElementById('lokasiRangeInfo').textContent =
+        total === 0 ? '0 dari 0 lokasi' : `${startIdx + 1}–${endIdx} dari ${total} lokasi`;
+
+      const container = document.getElementById('kelolaLokasiList');
+      if (pageItems.length === 0) {
+        container.innerHTML = '<p class="muted-sm" style="padding: 16px 0;">Belum ada lokasi kerja di OPD ini.</p>';
+      } else {
+        container.innerHTML = pageItems
+          .map((lok) => {
+            const coordText =
+              lok.latitude != null && lok.longitude != null
+                ? `${Number(lok.latitude).toFixed(6)}, ${Number(lok.longitude).toFixed(6)}`
+                : 'Polygon';
+            let ptCount = 0;
+            try {
+              ptCount = lok.polygon ? JSON.parse(lok.polygon).length : 0;
+            } catch {
+              ptCount = 0;
+            }
+            const areaBadge = ptCount > 0 ? `Polygon (${ptCount} titik)` : 'Polygon';
+            return `
+              <div class="opd-row">
+                <div class="opd-left">
+                  <div class="opd-initial">${PIN_ICON_SVG}</div>
+                  <div>
+                    <div class="opd-name">${escapeHtml(lok.keterangan)}</div>
+                    <div class="lokasi-pills">
+                      <span class="pill-coord">${COORD_ICON_SVG} ${escapeHtml(coordText)}</span>
+                      <span class="pill-radius">${POLY_ICON_SVG} ${escapeHtml(areaBadge)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="btn-group">
+                  <button type="button" class="btn-blue btn-lihat-lokasi" data-id="${lok.id}">Lihat</button>
+                  ${isAdmin() ? `<button type="button" class="btn-outline-sm btn-edit-lokasi" data-id="${lok.id}">Edit Polygon</button>
+                  <button type="button" class="btn-del btn-hapus-lokasi" data-id="${lok.id}">Hapus</button>` : ''}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        container.querySelectorAll('.btn-lihat-lokasi').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const entry = lokasiMarkersMap.get(Number(btn.dataset.id));
+            if (!entry) return;
+
+            kelolaLayerGroup.eachLayer((layer) => {
+              if (layer instanceof L.Polygon) {
+                layer.setStyle({ color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.25, weight: 2 });
+              }
+            });
+            if (entry.focusLayer && entry.focusLayer.setStyle) {
+              entry.focusLayer.setStyle({ color: '#1d4ed8', fillColor: '#2563eb', fillOpacity: 0.42, weight: 3 });
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            mapKelola.invalidateSize();
+            mapKelola.setView([entry.lat, entry.lng], 17, { animate: false });
+            entry.marker.openPopup();
+          });
+        });
+
+        container.querySelectorAll('.btn-edit-lokasi').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const lok = kelolaLokasiList.find((l) => l.id === Number(btn.dataset.id));
+            if (lok) openModalLokasi(lok);
+          });
+        });
+
+        container.querySelectorAll('.btn-hapus-lokasi').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const res = await fetch(`/api/lokasi/${btn.dataset.id}`, {
+              method: 'DELETE',
+              headers: authHeaders()
+            });
+            const json = await res.json();
+            if (!json.ok) {
+              alert(json.message || 'Gagal menghapus lokasi.');
+              return;
+            }
+            await loadKelolaLokasi();
+          });
+        });
+      }
+
+      renderPaginationButtons('lokasiPagination', lokasiPage, totalPages, (p) => {
+        lokasiPage = p;
+        renderKelolaLokasiRows();
+      });
+    }
+
+    document.getElementById('searchLokasi').addEventListener('input', (e) => {
+      lokasiSearchQuery = e.target.value;
+      lokasiPage = 1;
+      renderKelolaLokasiRows();
+    });
+
+    document.getElementById('perPageLokasiSelect').addEventListener('change', (e) => {
+      lokasiPerPage = Number(e.target.value);
+      lokasiPage = 1;
+      renderKelolaLokasiRows();
+    });
+
+    function initModalMap() {
+      if (mapModal) return;
+      mapModal = L.map('mapPickerModal').setView([-6.982571, 110.413334], 16);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(mapModal);
+      modalDrawGroup = L.layerGroup().addTo(mapModal);
+
+      mapModal.on('click', (e) => {
+        const lat = Number(e.latlng.lat.toFixed(6));
+        const lng = Number(e.latlng.lng.toFixed(6));
+        modalPolyPoints.push([lat, lng]);
+        syncPolygonTextarea();
+        renderModalPreview();
+      });
+    }
+
+    function syncPolygonTextarea() {
+      document.getElementById('modalPolygon').value =
+        modalPolyPoints.length > 0 ? JSON.stringify(modalPolyPoints) : '';
+    }
+
+    function renderModalPreview(fitToBounds = false) {
+      if (!modalDrawGroup) return;
+      modalDrawGroup.clearLayers();
+
+      if (modalPolyPoints.length >= 3) {
+        const poly = L.polygon(modalPolyPoints, { color: '#2563eb', fillOpacity: 0.25, weight: 2 }).addTo(modalDrawGroup);
+        if (fitToBounds) {
+          mapModal.fitBounds(poly.getBounds(), { padding: [30, 30], maxZoom: 17 });
+        }
+      } else if (modalPolyPoints.length === 2) {
+        L.polyline(modalPolyPoints, { color: '#2563eb', weight: 2, dashArray: '4,4' }).addTo(modalDrawGroup);
+      }
+
+      modalPolyPoints.forEach((pt, idx) => {
+        const vertexIcon = L.divIcon({
+          className: 'vertex-handle',
+          html: '<div style="width:14px;height:14px;border-radius:50%;background:#dc2626;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);cursor:grab;"></div>',
+          iconSize: [14, 14],
+          iconAnchor: [7, 7]
+        });
+
+        const marker = L.marker(pt, { draggable: true, icon: vertexIcon })
+          .bindTooltip(`Titik ${idx + 1} (geser untuk atur, klik kanan hapus)`, { direction: 'top' })
+          .addTo(modalDrawGroup);
+
+        marker.on('drag', (ev) => {
+          const pos = ev.target.getLatLng();
+          modalPolyPoints[idx] = [Number(pos.lat.toFixed(6)), Number(pos.lng.toFixed(6))];
+          syncPolygonTextarea();
+          modalDrawGroup.eachLayer((layer) => {
+            if (layer instanceof L.Polygon) layer.setLatLngs(modalPolyPoints);
+          });
+        });
+
+        marker.on('dragend', () => renderModalPreview(false));
+
+        marker.on('contextmenu', () => {
+          modalPolyPoints.splice(idx, 1);
+          syncPolygonTextarea();
+          renderModalPreview(false);
+        });
+      });
+    }
+
+    function openModalLokasi(lokasi = null) {
+      editingLokasiId = lokasi ? lokasi.id : null;
+      document.getElementById('modalLokasiTitle').textContent = lokasi
+        ? `Edit Polygon: ${lokasi.keterangan}`
+        : 'Tambah Lokasi Kerja (Polygon)';
+      document.getElementById('modalLokasiFeedback').hidden = true;
+      document.getElementById('formModalLokasi').reset();
+
+      if (lokasi) {
+        document.getElementById('modalLokasiKeterangan').value = lokasi.keterangan;
+        try {
+          modalPolyPoints = lokasi.polygon ? JSON.parse(lokasi.polygon) : [];
+        } catch {
+          modalPolyPoints = [];
+        }
+      } else {
+        modalPolyPoints = [];
+      }
+
+      syncPolygonTextarea();
+      document.getElementById('modalTambahLokasi').hidden = false;
+      initModalMap();
+      setTimeout(() => {
+        mapModal.invalidateSize();
+        if (modalPolyPoints.length > 0) {
+          renderModalPreview(true);
+        } else {
+          mapModal.setView([-6.982571, 110.413334], 15);
+          renderModalPreview(false);
+        }
+      }, 120);
+    }
+
+    document.getElementById('btnOpenTambahLokasi').addEventListener('click', () => openModalLokasi(null));
+    document.getElementById('btnUndoModalPoly').addEventListener('click', () => {
+      modalPolyPoints.pop();
+      syncPolygonTextarea();
+      renderModalPreview(false);
+    });
+    document.getElementById('btnResetModalPoly').addEventListener('click', () => {
+      modalPolyPoints = [];
+      syncPolygonTextarea();
+      renderModalPreview(false);
+    });
+
+    document.getElementById('modalPolygon').addEventListener('input', (e) => {
+      try {
+        const parsed = JSON.parse(e.target.value);
+        if (Array.isArray(parsed)) {
+          modalPolyPoints = parsed.filter(
+            (pt) => Array.isArray(pt) && pt.length >= 2 && typeof pt[0] === 'number' && typeof pt[1] === 'number'
+          );
+          renderModalPreview(true);
+        }
+      } catch {}
+    });
+
+    document.getElementById('formModalLokasi').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('modalLokasiFeedback');
+      const keterangan = document.getElementById('modalLokasiKeterangan').value.trim();
+      const polygon = document.getElementById('modalPolygon').value.trim();
+      if (!keterangan) {
+        showFeedback(fb, 'Keterangan lokasi wajib diisi.', false);
+        return;
+      }
+      if (!polygon) {
+        showFeedback(fb, 'Klik minimal 3 titik di peta atau isi JSON polygon terlebih dahulu.', false);
+        return;
+      }
+
+      const url = editingLokasiId ? `/api/lokasi/${editingLokasiId}` : '/api/lokasi';
+      const method = editingLokasiId ? 'PUT' : 'POST';
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ opd_id: opdId, keterangan, polygon })
+        });
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          throw new Error(`Server error (${res.status}): ${text}`);
+        }
+        if (!json.ok) {
+          showFeedback(fb, json.message || 'Gagal menyimpan polygon.', false);
+          return;
+        }
+        document.getElementById('modalTambahLokasi').hidden = true;
+        await loadKelolaLokasi();
+      } catch (err) {
+        showFeedback(fb, err.message || 'Gagal menghubungi server.', false);
+      }
+    });
+
+    (async function init() {
+      const user = await requireAuth();
+      if (!user) return;
+      document.getElementById('btnOpenTambahLokasi').hidden = !isAdmin();
+      initKelolaMap();
+      const ok = await loadOpdInfo();
+      if (ok) await loadKelolaLokasi();
+    })();
+  </script>
+</body>
+</html>
